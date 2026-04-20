@@ -32,4 +32,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:7860/health || exit 1
 
 # Run application
-CMD ["python", "backend/api_simple.py"]
+CMD ["python", "app.py"]

@@ -85,19 +85,11 @@ CALL_METRICS = {
 }
 
 
+
+
 # ============================================================================
 # HTTP Endpoints
 # ============================================================================
-
-@app.get("/")
-async def root():
-    """Root endpoint"""
-    return {
-        "message": "Voice AI Agent API",
-        "docs": "http://localhost:8000/docs",
-        "health": "http://localhost:8000/health",
-    }
-
 
 @app.get("/health")
 async def health_check():
