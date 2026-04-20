@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Agent - Voice Call Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-record {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-record:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-record:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-send {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-send:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(72, 187, 120, 0.3);
+        }
+
+        .btn-send:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-stop {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-stop:hover {
+            background: #e53e3e;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+            display: block;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+            display: block;
+        }
+
+        .status.info {
+            background: #bee3f8;
+            color: #2c5282;
+            border: 1px solid #90cdf4;
+            display: block;
+        }
+
+        .response-box {
+            margin-top: 24px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            display: none;
+        }
+
+        .response-box.show {
+            display: block;
+        }
+
+        .response-box h3 {
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .response-text {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .response-audio {
+            margin-top: 12px;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .metrics {
+            margin-top: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .metric-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .recording-indicator {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        .recording-indicator.active {
+            display: block;
+        }
+
+        .recording-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #f56565;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .info-box {
+            background: #edf2f7;
+            border-left: 4px solid #667eea;
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #2d3748;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            button {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 Voice Agent</h1>
+            <p>Real-time Clinical Appointment Booking</p>
+        </div>
+
+        <div class="info-box">
+            <strong>How to use:</strong> Enter your details, then either record voice or type text. Click Send to interact with the AI agent.
+        </div>
+
+        <form id="voiceForm">
+            <div class="form-group">
+                <label for="patientId">Patient ID</label>
+                <input type="text" id="patientId" name="patientId" value="patient_123" required>
+            </div>
+
+            <div class="form-group">
+                <label for="language">Language</label>
+                <select id="language" name="language" required>
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिंदी)</option>
+                    <option value="ta">Tamil (தமிழ்)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Your Message (Text or Voice)</label>
+                <textarea id="message" name="message" placeholder="Type your message or use the Record button..." required></textarea>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="recordBtn" class="btn-record">🎙️ Record Voice</button>
+                <button type="submit" class="btn-send" id="sendBtn">📤 Send</button>
+            </div>
+
+            <div class="recording-indicator" id="recordingIndicator">
+                <span class="recording-dot"></span>
+                Recording... Click to stop
+            </div>
+        </form>
+
+        <div id="status" class="status"></div>
+
+        <div id="responseBox" class="response-box">
+            <h3>📋 Response</h3>
+            <div id="responseText" class="response-text"></div>
+            <div class="response-audio">
+                <label>🔊 Play Response:</label>
+                <audio id="responseAudio" controls></audio>
+            </div>
+            <div class="metrics">
+                <div class="metric-item">
+                    <span>⏱️ Latency:</span>
+                    <strong id="latency">--</strong>
+                </div>
+                <div class="metric-item">
+                    <span>🤔 AI Reasoning:</span>
+                    <strong id="reasoning">--</strong>
+                </div>
+                <div class="metric-item">
+                    <span>✅ Status:</span>
+                    <strong id="responseStatus">--</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+        let ws = null;
+
+        const recordBtn = document.getElementById('recordBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const messageInput = document.getElementById('message');
+        const patientIdInput = document.getElementById('patientId');
+        const languageInput = document.getElementById('language');
+        const statusDiv = document.getElementById('status');
+        const responseBox = document.getElementById('responseBox');
+        const recordingIndicator = document.getElementById('recordingIndicator');
+
+        // Initialize WebSocket
+        function initWebSocket() {
+            try {
+                ws = new WebSocket('ws://localhost:8000/ws/call');
+                
+                ws.onopen = () => {
+                    showStatus('Connected to Voice Agent', 'success');
+                };
+
+                ws.onmessage = (event) => {
+                    const response = JSON.parse(event.data);
+                    displayResponse(response);
+                };
+
+                ws.onerror = (error) => {
+                    showStatus('Connection error. Make sure server is running.', 'error');
+                    console.error('WebSocket error:', error);
+                };
+
+                ws.onclose = () => {
+                    showStatus('Connection closed', 'info');
+                };
+            } catch (error) {
+                showStatus('Failed to connect to server', 'error');
+            }
+        }
+
+        // Start recording
+        recordBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        const reader = new FileReader();
+                        
+                        reader.onload = () => {
+                            // For now, show message that voice was recorded
+                            messageInput.value = '[Voice recorded - ' + Math.round(audioBlob.size / 1024) + 'KB]';
+                            showStatus('Voice recorded successfully! Click Send to process.', 'success');
+                        };
+                        
+                        reader.readAsDataURL(audioBlob);
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordBtn.textContent = '⏹️ Stop Recording';
+                    recordBtn.classList.add('btn-stop');
+                    recordingIndicator.classList.add('active');
+                    messageInput.value = 'Recording...';
+                } catch (error) {
+                    showStatus('Microphone access denied. Please allow microphone access.', 'error');
+                }
+            } else {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                isRecording = false;
+                recordBtn.textContent = '🎙️ Record Voice';
+                recordBtn.classList.remove('btn-stop');
+                recordingIndicator.classList.remove('active');
+            }
+        });
+
+        // Send message
+        document.getElementById('voiceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const message = messageInput.value.trim();
+            if (!message) {
+                showStatus('Please enter a message or record voice', 'error');
+                return;
+            }
+
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                initWebSocket();
+                setTimeout(() => sendMessage(), 1000);
+                return;
+            }
+
+            sendMessage();
+        });
+
+        function sendMessage() {
+            const payload = {
+                patient_id: patientIdInput.value,
+                language: languageInput.value,
+                message: messageInput.value,
+                call_type: 'inbound'
+            };
+
+            sendBtn.disabled = true;
+            showStatus('Sending... ' + '<span class="loading"></span>', 'info');
+
+            try {
+                ws.send(JSON.stringify(payload));
+            } catch (error) {
+                showStatus('Failed to send message', 'error');
+                sendBtn.disabled = false;
+            }
+        }
+
+        function displayResponse(response) {
+            responseBox.classList.add('show');
+            
+            // Display response text
+            document.getElementById('responseText').textContent = response.response_text || 'No response text';
+            
+            // Display metrics
+            document.getElementById('latency').textContent = (response.latency_ms || 0) + ' ms';
+            document.getElementById('reasoning').textContent = response.reasoning ? response.reasoning.substring(0, 100) + '...' : 'N/A';
+            document.getElementById('responseStatus').textContent = response.status || 'unknown';
+
+            // Play audio if available
+            if (response.response_audio) {
+                const audio = document.getElementById('responseAudio');
+                audio.src = 'data:audio/wav;base64,' + response.response_audio;
+            }
+
+            showStatus('Response received! ✓', 'success');
+            sendBtn.disabled = false;
+        }
+
+        function showStatus(message, type) {
+            statusDiv.className = 'status ' + type;
+            statusDiv.innerHTML = message;
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initWebSocket();
+        });
+    </script>
+</body>
+</html>
