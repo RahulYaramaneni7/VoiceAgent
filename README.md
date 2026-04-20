@@ -1,3 +1,13 @@
+---
+title: Voice AI Agent
+emoji: 🎙️
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_file: app.py
+pinned: false
+---
+
 # Real-Time Multilingual Voice AI Agent
 ## Clinical Appointment Booking System
 
